@@ -31,7 +31,8 @@
     "popup_auto_dismiss_seconds": 15,
     "skip_end_buffer_seconds": 1,
     "skip_key_binding": "",
-    "popup_button_grey": false
+    "popup_button_grey": false,
+    "credits_play_next": false
   },
   "permissions": ["video-overlay", "file-system"]
 }

@@ -21,6 +21,7 @@ This plugin gives people who watch shows and movies locally a streaming-style wa
 - Skip prompts for intros, recaps and credits.
 - Uses three detection methods: chapter titles, audio fingerprint analysis and chapter timings.
 - Optional Auto-Skip for mouse-free skipping.
+- Optionally play the next playlist item instead of skipping credits.
 - Customize detection and skip behavior through the preferences page.
 - Configurable skip pop-up timeout, end buffer, button styling, hotkey and more.
 

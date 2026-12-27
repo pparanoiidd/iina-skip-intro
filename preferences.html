@@ -496,6 +496,10 @@
       <div class="preference-heading">Skip pop-up</div>
       <div class="global-options">
         <label class="global-option">
+          <input type="checkbox" data-pref-key="credits_play_next" data-type="bool" />
+          <span>Play the next playlist item instead of skipping credits</span>
+        </label>
+        <label class="global-option">
           <span class="global-option__label">Auto hide after:</span>
           <input
             type="number"
@@ -643,6 +647,7 @@
         skip_end_buffer_seconds: 1,
         skip_key_binding: '',
         popup_button_grey: false,
+        credits_play_next: false,
       };
 
       function setPreference(key, value) {
