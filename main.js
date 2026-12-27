@@ -62,6 +62,7 @@ const PREF_POPUP_AUTO_DISMISS_SECONDS = 'popup_auto_dismiss_seconds';
 const PREF_SKIP_END_BUFFER_SECONDS = 'skip_end_buffer_seconds';
 const PREF_SKIP_KEY_BINDING = 'skip_key_binding';
 const PREF_POPUP_BUTTON_GREY = 'popup_button_grey';
+const PREF_CREDITS_PLAY_NEXT = 'credits_play_next';
 
 let overlayReady = false;
 let overlayVisible = false;
@@ -318,7 +319,23 @@ function hasEnabledDetectionMethod(options) {
   );
 }
 
+function hasNextMedia() {
+  const position = mpv.getNumber('playlist-pos');
+  const count = mpv.getNumber('playlist-count');
+  return position >= 0 && position < count - 1;
+}
+
+function shouldPlayNext(section) {
+  return !!(
+    section &&
+    section.kind === SECTION_KIND_CREDITS &&
+    getBooleanPreference(PREF_CREDITS_PLAY_NEXT, false) &&
+    hasNextMedia()
+  );
+}
+
 function getSkipLabel(section) {
+  if (shouldPlayNext(section)) return 'Play Next';
   return 'Skip ' + getSectionLabelNoun(section);
 }
 
@@ -337,6 +354,7 @@ function getSectionLabelNoun(section) {
 }
 
 function getAutoSkipPendingLabel(section) {
+  if (shouldPlayNext(section)) return 'Playing Next';
   return 'Skipping ' + getSectionLabelNoun(section);
 }
 
@@ -646,11 +664,18 @@ function skipSection(section, reason, options) {
     return;
   }
 
+  dismissedSectionIds[section.id] = true;
+  if (shouldPlayNext(section)) {
+    log(reason + ' - playing next item');
+    setOverlayVisible(false, null);
+    mpv.command('playlist-next', []);
+    return;
+  }
+
   const bufferSeconds = getSkipEndBufferSeconds();
   const seekTarget = Math.max(section.start, section.end - bufferSeconds);
   log(reason + ' - seeking to ' + seekTarget.toFixed(2) + 's');
   core.seekTo(seekTarget);
-  dismissedSectionIds[section.id] = true;
   if (
     !(options && options.keepOverlayVisible) &&
     currentOverlaySection &&
@@ -845,6 +870,7 @@ function updateOverlay(position) {
       return;
     }
 
+    const playsNext = shouldPlayNext(activeAutoSkipSection);
     skipSection(
       activeAutoSkipSection,
       'Auto-skip triggered for ' + getSectionDescription(activeAutoSkipSection),
@@ -852,7 +878,7 @@ function updateOverlay(position) {
         keepOverlayVisible: activeAutoSkipSection.showAutoSkipStatus,
       },
     );
-    if (activeAutoSkipSection.showAutoSkipStatus) {
+    if (activeAutoSkipSection.showAutoSkipStatus && !playsNext) {
       showAutoSkipStatus(activeAutoSkipSection, 'complete');
     }
     return;
